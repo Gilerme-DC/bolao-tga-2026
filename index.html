@@ -229,13 +229,13 @@
       .nickrow{flex-direction:column;align-items:stretch}
       #nick{width:100%}
       .summary-grid{grid-template-columns:1fr}
-      #board{grid-template-columns:repeat(2,1fr)}
-      #board button{min-height:96px}
+      #board{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+      #board button{min-height:76px;padding:3px;font-size:10px;border-radius:8px}
       nav{display:grid;grid-template-columns:1fr 1fr}
       .options{grid-template-columns:1fr}
       .submitbar{bottom:8px}
     }
-  </style>
+   .rule-table{width:100%;border-collapse:collapse;margin:12px 0 24px} .rule-table th,.rule-table td{text-align:left;padding:10px;border-bottom:1px solid #514536} .rule-table td:last-child,.rule-table th:last-child{text-align:right} .rule-table th{color:var(--gold)} .rule-note{padding:14px;border:1px solid var(--line-soft);border-radius:12px;background:#201c24} #points h3{margin-top:22px} #rules p{margin:6px 0} </style>
 </head>
 <body>
   <main>
@@ -269,6 +269,7 @@
             <button onclick="tab('bingo')">Bingo</button>
             <button onclick="tab('admin')">Apuração ADM</button>
             <button onclick="tab('rank')">Ranking</button>
+            <button onclick="tab('points')">Pontuação e regras</button>
           </nav>
         </div>
 
@@ -301,7 +302,7 @@
         </div>
       </div>
       <div id="board"></div>
-      <p id="rules" class="helper"></p>
+      <div id="rules" class="helper" aria-live="polite"></div>
       <div class="toolbar">
         <button onclick="shuffle()">Embaralhar</button>
         <button onclick="randomize()">Cartela aleatória</button>
@@ -352,7 +353,14 @@
       <div id="ranking"></div>
     </section>
 
-    <section class="submitbar">
+    <section id="points" hidden>
+<h2>Pontuação e regras</h2><p>Todos disputam o ranking de votação, bingo e geral. O total geral é a soma das duas modalidades.</p>
+<h3>1. Indicações — pontos por vencedor acertado</h3><table class="rule-table"><thead><tr><th>Categoria</th><th>Pontos</th></tr></thead><tbody id="pointRows"></tbody></table><p id="pointMax"></p>
+<h3>2. Bingo — limites e pontos por acontecimento confirmado</h3><table class="rule-table"><thead><tr><th>Tipo de acontecimento</th><th>Escolhas</th><th>Pontos por acerto</th></tr></thead><tbody><tr><td>Divulgados e teasers</td><td>Até 4</td><td>+1</td></tr><tr><td>Rumores e vazamentos</td><td>Até 6</td><td>+1</td></tr><tr><td>Possíveis novidades</td><td>Sem limite específico</td><td>+1</td></tr><tr><td>Anúncios dos sonhos</td><td>Pelo menos 4</td><td>+1</td></tr><tr><td>Acontecimentos da apresentação</td><td>Pelo menos 4</td><td>+1</td></tr></tbody></table>
+<div class="rule-note">Escolha exatamente 24 acontecimentos diferentes. A casa central é livre, conta para completar linhas, mas não dá ponto individual. Todas as categorias do bingo valem o mesmo por acerto.</div>
+<h3>3. Bônus do bingo</h3><table class="rule-table"><tbody><tr><td>Cada linha horizontal, vertical ou diagonal completa</td><td>+5</td></tr><tr><td>Cartela inteira completa (bônus adicional)</td><td>+15</td></tr><tr><td>Máximo: 24 acertos + 12 linhas + bônus</td><td>99 pontos</td></tr></tbody></table><p>Exemplo: 8 acertos e 2 linhas completas = 18 pontos. Um mesmo trailer pode validar várias casas, se cumprir cada condição.</p>
+<h3>4. Envio e apuração</h3><p>Preencha seu nickname, todas as 31 categorias e uma cartela válida. Clique em Palpitar uma única vez. Depois do envio não será possível editar. Os palpites ficam secretos até o ADM encerrar a votação. Apenas acontecimentos durante a transmissão combinada pelo grupo contam, mediante confirmação do ADM. Empates na mesma classificação compartilham a posição.</p>
+</section><section class="submitbar">
       <button class="gold" onclick="lock()" id="lock" disabled>Palpitar — enviar tudo definitivamente</button>
       <p id="submitInfo">Complete todos os votos e a cartela. Nenhum rascunho é salvo.</p>
       <p id="message" role="status"></p>
@@ -370,6 +378,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="catalog.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
