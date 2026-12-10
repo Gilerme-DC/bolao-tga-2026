@@ -1,1 +1,375 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bolão TGA 2026</title><style>body{background:#101014;color:#eee;font:16px system-ui;margin:0}main{max-width:1000px;margin:auto;padding:20px}h1,h2,h3{color:#e3bf78}button,input,select{font:inherit;padding:10px;border:1px solid #665534;border-radius:8px;background:#26242b;color:#fff}button{cursor:pointer}button:disabled{opacity:.4;cursor:default}header,section{background:#19191f;padding:20px;border:1px solid #39333c;border-radius:14px;margin-bottom:16px}nav{display:flex;gap:8px;flex-wrap:wrap}.gold{background:#a77d38;color:white}#board{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#board button{min-height:90px;overflow-wrap:anywhere;font-size:clamp(10px,2vw,15px);padding:5px}.hit{background:#386b4b!important}.picked{background:#70552c!important}.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px}.option{text-align:left}small{color:#bcb4a6}a{color:#e3bf78}label{display:block;margin:8px 0} .sticky{position:sticky;top:0;background:#19191f;padding:8px;z-index:1} [hidden]{display:none!important}.submitbar{position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 18px #0008;padding:12px}.submitbar p{margin:5px 0;font-size:14px} select{max-width:100%} button{touch-action:manipulation} #message{color:#e3bf78}</style><main><header><small>EDIÇÃO DOS AMIGOS • 10 DE DEZEMBRO</small><h1>🏆 THE GAME AWARDS 2026</h1><input id="nick" maxlength="32" placeholder="Seu nickname (2–32 caracteres)"><p id="status"></p><nav><button onclick="tab('votes')">Bolão</button><button onclick="tab('bingo')">Bingo</button><button onclick="tab('admin')">Apuração ADM</button><button onclick="tab('rank')">Ranking</button></nav></header><section id="votes"><h2>Palpites das categorias</h2><div id="cats"></div></section><section id="bingo" hidden><h2>Monte sua cartela</h2><div id="board"></div><p id="rules"></p><button onclick="shuffle()">Embaralhar</button> <button onclick="randomize()">Cartela aleatória</button> <button onclick="clearBoard()">Limpar</button><h3>Banco de acontecimentos</h3><input id="search" placeholder="Pesquisar" oninput="renderBank()"><div id="bank"></div></section><section id="admin" hidden><h2>Apuração ADM</h2><div id="login"><input id="email" type="email" placeholder="Email ADM"> <input id="password" type="password" placeholder="Senha ADM"> <button onclick="adminLogin()">Entrar como ADM</button></div><div id="controls" hidden><button class="gold" id="close" onclick="closeVotes()">Encerrar palpites de todos</button><h3>Vencedores</h3><div id="winners"></div><h3>Acontecimentos confirmados</h3><input id="eventSearch" placeholder="Filtrar acontecimentos" oninput="renderAdmin()"><div id="events"></div></div></section><section id="rank" hidden><h2>Classificação</h2><select id="rankMode" onchange="renderRanking()"><option value="total">Geral</option><option value="votes">Votação</option><option value="bingo">Bingo</option></select> <button onclick="refresh()">Atualizar</button><div id="ranking"></div></section><section class="submitbar"><button class="gold" onclick="lock()" id="lock" disabled>Palpitar — enviar tudo definitivamente</button><p id="submitInfo">Complete todos os votos e a cartela. Nenhum rascunho é salvo.</p><p id="message" role="status"></p></section><section><h2>Fontes e regras</h2><p>GOTY: 5 pontos; direção, narrativa e independente: 3; demais: 2. Bingo: 1 por casa acertada, 5 por linha horizontal, vertical ou diagonal, 15 extras pela cartela completa. Um trailer pode validar mais de uma casa. Apenas acontecimentos durante a transmissão combinada pelo grupo valem.</p><p><a href="https://thegameawards.com/nominees">Site oficial</a> · <a href="https://insider-gaming.com/the-game-awards-2026-all-winners-nominations-predictions/">Lista de indicados — Insider Gaming</a> · <a href="https://insider-gaming.com/all-confirmed-rumored-games-for-the-game-awards-2026/">Rumores — Insider Gaming</a> · <a href="https://www.gematsu.com/2026/12/multiple-disney-owned-ip-game-trailers-registered-in-eidr-ahead-of-the-game-awards-2026">Gematsu</a> · <a href="https://www.gamesradar.com/news/live/game-awards-2026-live-coverage-everything-announced/">GamesRadar</a> · <a href="https://www.tomsguide.com/news/live/game-awards-2026-live-updates">Tom’s Guide</a></p><small>Site oficial em modo transmissão; lista recuperada da imprensa. Gematsu localizado no índice; GamesRadar e Tom’s Guide não puderam ser consultados diretamente. Apostas criativas não são vazamentos confirmados.</small></section></main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="catalog.js"></script><script src="app.js"></script></main></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bolão TGA 2026 — KJH</title>
+  <style>
+    :root{
+      --bg:#09090d;
+      --card:#14141bd9;
+      --card-2:#1a1a22eb;
+      --line:#3c3328;
+      --line-soft:#564834;
+      --gold:#e4bf72;
+      --gold-strong:#f4cf85;
+      --gold-deep:#7f5d23;
+      --text:#f4f0e8;
+      --muted:#c9b896;
+      --ok:#295f42;
+      --pick:#6f5429;
+      --shadow:0 18px 50px rgba(0,0,0,.42);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:radial-gradient(circle at top, #16111b 0, #09090d 45%, #050507 100%);
+      color:var(--text);
+      font:16px/1.45 Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      min-height:100vh;
+      position:relative;
+      overflow-x:hidden;
+    }
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background:
+        linear-gradient(180deg, rgba(7,7,10,.34), rgba(7,7,10,.72) 30%, rgba(7,7,10,.88) 100%),
+        url('kjh-bg.png') center top / cover no-repeat;
+      opacity:.92;
+      pointer-events:none;
+      z-index:-2;
+    }
+    body::after{
+      content:"";
+      position:fixed;
+      inset:0;
+      background:radial-gradient(circle at top center, rgba(228,191,114,.10), transparent 35%), linear-gradient(180deg, transparent, rgba(0,0,0,.2));
+      pointer-events:none;
+      z-index:-1;
+    }
+
+    a{color:var(--gold)}
+    main{max-width:1180px;margin:0 auto;padding:28px 18px 120px}
+
+    header,section{background:var(--card);backdrop-filter:blur(10px);border:1px solid rgba(228,191,114,.16);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:18px}
+    header{padding:22px 22px 18px;overflow:hidden;position:relative}
+    header::before{
+      content:"";
+      position:absolute;inset:0;
+      background:linear-gradient(135deg, rgba(228,191,114,.08), transparent 38%, rgba(228,191,114,.03) 100%);
+      pointer-events:none;
+    }
+    section{padding:20px}
+
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:7px 10px;border:1px solid rgba(228,191,114,.18);border-radius:999px;background:rgba(255,255,255,.03)}
+
+    .hero{
+      display:grid;
+      grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);
+      gap:18px;
+      align-items:end;
+      position:relative;
+      z-index:1;
+    }
+    .brand-row{display:flex;align-items:center;gap:14px;margin:16px 0 10px}
+    .brand-icon{
+      width:64px;height:64px;border-radius:18px;
+      display:grid;place-items:center;
+      background:linear-gradient(180deg, rgba(228,191,114,.18), rgba(228,191,114,.05));
+      border:1px solid rgba(228,191,114,.28);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 8px 24px rgba(0,0,0,.3);
+      flex:none;
+    }
+    .brand-icon svg{width:38px;height:38px;display:block}
+    h1,h2,h3{margin:0;color:var(--gold)}
+    h1{font-size:clamp(28px,3vw,40px);line-height:1.08;letter-spacing:-.02em}
+    .subtitle{margin:6px 0 0;color:#efe2c0;font-size:15px;max-width:60ch}
+    .summary-card{
+      background:rgba(10,10,14,.48);
+      border:1px solid rgba(228,191,114,.15);
+      border-radius:16px;
+      padding:16px;
+      align-self:stretch;
+    }
+    .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+    .mini{
+      background:rgba(255,255,255,.025);
+      border:1px solid rgba(228,191,114,.1);
+      border-radius:14px;
+      padding:12px;
+      min-height:86px;
+    }
+    .mini strong{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+    .mini span{font-size:22px;font-weight:700;color:#fff}
+    .mini small{display:block;color:#d1c2a2;margin-top:4px}
+
+    .nickrow{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px;align-items:center}
+    input,select,button{
+      font:inherit;
+      border-radius:12px;
+      border:1px solid var(--line-soft);
+      background:#201c24e0;
+      color:#fff;
+      transition:.18s ease;
+    }
+    input,select{padding:12px 14px;min-height:46px}
+    input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(228,191,114,.14)}
+    input::placeholder{color:#b7a98d}
+    button{padding:11px 14px;cursor:pointer}
+    button:hover:not(:disabled){transform:translateY(-1px);border-color:var(--gold)}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .gold{background:linear-gradient(180deg, #e8c37a, #b9863c);color:#16110a;border-color:#d0a051;font-weight:700}
+    .gold:hover:not(:disabled){filter:brightness(1.05)}
+
+    #status{
+      margin:0;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      color:#f6e7c4;
+      background:rgba(228,191,114,.08);
+      border:1px solid rgba(228,191,114,.16);
+      padding:10px 12px;
+      border-radius:999px;
+      font-size:14px;
+    }
+
+    nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    nav button{
+      background:rgba(255,255,255,.03);
+      border-color:rgba(228,191,114,.18);
+      color:#f7e7bf;
+      padding:10px 16px;
+      font-weight:600;
+    }
+
+    .section-title{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+    .section-title p{margin:0;color:var(--muted);font-size:14px}
+
+    #cats>section{
+      background:var(--card-2);
+      border:1px solid rgba(228,191,114,.12);
+      border-radius:16px;
+      margin:14px 0 0;
+      padding:16px;
+      box-shadow:none;
+    }
+    #cats h3{font-size:19px;margin-bottom:12px}
+
+    .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+    .option{text-align:left;justify-content:flex-start}
+    .option,.admin-check label{
+      background:rgba(255,255,255,.025);
+      border-color:rgba(228,191,114,.16);
+    }
+    .picked{background:linear-gradient(180deg, rgba(140,106,44,.92), rgba(99,74,30,.95))!important;border-color:#efcb84!important;color:#fff!important;box-shadow:0 0 0 1px rgba(255,255,255,.04) inset, 0 6px 18px rgba(0,0,0,.26)}
+
+    #board{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+    #board button{
+      min-height:104px;
+      padding:10px;
+      border-radius:16px;
+      font-size:clamp(11px,1.25vw,14px);
+      overflow-wrap:anywhere;
+      line-height:1.25;
+      background:rgba(255,255,255,.035);
+      border-color:rgba(228,191,114,.16);
+    }
+    .hit{background:linear-gradient(180deg, rgba(40,98,66,.95), rgba(31,74,53,.98))!important;border-color:#65d09a!important;color:#fff!important}
+
+    #rules,.helper{color:var(--muted);font-size:14px}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}
+
+    #bank h3,#events h3{margin:18px 0 10px;font-size:17px}
+
+    #login{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    #controls>button{margin-bottom:16px}
+    #winners label,#events label{display:block;margin:9px 0;color:#f3e8d0}
+    #winners select{margin-top:6px;width:100%}
+    #events label{
+      padding:10px 12px;
+      border:1px solid rgba(228,191,114,.12);
+      border-radius:12px;
+      background:rgba(255,255,255,.025);
+    }
+
+    #ranking p{margin:8px 0;padding:11px 12px;border:1px solid rgba(228,191,114,.12);border-radius:12px;background:rgba(255,255,255,.025)}
+    details{margin:8px 0 14px;padding:12px;border:1px solid rgba(228,191,114,.12);border-radius:14px;background:rgba(255,255,255,.022)}
+    summary{cursor:pointer;color:#f4ddb0;font-weight:600}
+
+    .submitbar{
+      position:sticky;bottom:14px;z-index:10;
+      padding:16px 18px;
+      background:rgba(17,16,20,.92);
+      border:1px solid rgba(228,191,114,.18);
+      backdrop-filter:blur(12px);
+    }
+    .submitbar p{margin:6px 0 0;font-size:14px}
+    #message{color:var(--gold-strong);font-weight:700}
+
+    .footnote small{color:var(--muted);display:block;line-height:1.55}
+
+    [hidden]{display:none!important}
+
+    @media (max-width:940px){
+      .hero{grid-template-columns:1fr}
+      .summary-grid{grid-template-columns:1fr 1fr 1fr}
+      #login{grid-template-columns:1fr}
+    }
+    @media (max-width:700px){
+      main{padding:16px 12px 120px}
+      header,section{padding:16px}
+      .brand-row{align-items:flex-start}
+      .brand-icon{width:56px;height:56px}
+      .nickrow{flex-direction:column;align-items:stretch}
+      #nick{width:100%}
+      .summary-grid{grid-template-columns:1fr}
+      #board{grid-template-columns:repeat(2,1fr)}
+      #board button{min-height:96px}
+      nav{display:grid;grid-template-columns:1fr 1fr}
+      .options{grid-template-columns:1fr}
+      .submitbar{bottom:8px}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">Edição dos amigos • 10 de dezembro</div>
+      <div class="hero">
+        <div>
+          <div class="brand-row">
+            <div class="brand-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 13h20v7c0 4 3 7 7 7h2c0 10-7 16-15 18v5h8v5H20v-5h8v-5C20 43 13 37 13 27h2c4 0 7-3 7-7v-7Z" stroke="#E7C273" stroke-width="3.2" stroke-linejoin="round"/>
+                <path d="M13 27c0 7 4 12 10 15M51 27c0 7-4 12-10 15" stroke="#E7C273" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M26 18h12" stroke="#E7C273" stroke-width="3.2" stroke-linecap="round"/>
+                <circle cx="32" cy="30" r="5" stroke="#E7C273" stroke-width="3"/>
+                <path d="M32 26.7l.95 1.9 2.1.3-1.52 1.48.36 2.12L32 31.5l-1.89 1 .36-2.12-1.52-1.48 2.1-.3.95-1.9Z" fill="#E7C273"/>
+              </svg>
+            </div>
+            <div>
+              <h1>THE GAME AWARDS 2026</h1>
+              <p class="subtitle">Bolão KJH com votação completa, cartela personalizada de bingo e apuração automática ao vivo.</p>
+            </div>
+          </div>
+
+          <div class="nickrow">
+            <input id="nick" maxlength="32" placeholder="Seu nickname (2–32 caracteres)">
+            <p id="status"></p>
+          </div>
+
+          <nav>
+            <button onclick="tab('votes')">Bolão</button>
+            <button onclick="tab('bingo')">Bingo</button>
+            <button onclick="tab('admin')">Apuração ADM</button>
+            <button onclick="tab('rank')">Ranking</button>
+          </nav>
+        </div>
+
+        <aside class="summary-card">
+          <h2 style="font-size:18px;">Resumo da disputa</h2>
+          <div class="summary-grid">
+            <div class="mini"><strong>Categorias</strong><span>31</span><small>Todos os indicados</small></div>
+            <div class="mini"><strong>Bingo</strong><span>24</span><small>+ casa livre no centro</small></div>
+            <div class="mini"><strong>Envio</strong><span>1x</span><small>Sem editar após palpitar</small></div>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <section id="votes">
+      <div class="section-title">
+        <div>
+          <h2>Palpites das categorias</h2>
+          <p>Escolha um vencedor por categoria. O envio só libera quando tudo estiver completo.</p>
+        </div>
+      </div>
+      <div id="cats"></div>
+    </section>
+
+    <section id="bingo" hidden>
+      <div class="section-title">
+        <div>
+          <h2>Monte sua cartela</h2>
+          <p>Escolha 24 casas válidas. A casa central é livre.</p>
+        </div>
+      </div>
+      <div id="board"></div>
+      <p id="rules" class="helper"></p>
+      <div class="toolbar">
+        <button onclick="shuffle()">Embaralhar</button>
+        <button onclick="randomize()">Cartela aleatória</button>
+        <button onclick="clearBoard()">Limpar</button>
+      </div>
+      <h3>Banco de acontecimentos</h3>
+      <input id="search" placeholder="Pesquisar" oninput="renderBank()">
+      <div id="bank"></div>
+    </section>
+
+    <section id="admin" hidden>
+      <div class="section-title">
+        <div>
+          <h2>Apuração ADM</h2>
+          <p>Área para encerrar palpites, registrar vencedores e validar acontecimentos do bingo.</p>
+        </div>
+      </div>
+      <div id="login">
+        <input id="email" type="email" placeholder="Email ADM">
+        <input id="password" type="password" placeholder="Senha ADM">
+        <button onclick="adminLogin()">Entrar como ADM</button>
+      </div>
+      <div id="controls" hidden>
+        <button class="gold" id="close" onclick="closeVotes()">Encerrar palpites de todos</button>
+        <h3>Vencedores</h3>
+        <div id="winners"></div>
+        <h3 style="margin-top:18px;">Acontecimentos confirmados</h3>
+        <input id="eventSearch" placeholder="Filtrar acontecimentos" oninput="renderAdmin()">
+        <div id="events"></div>
+      </div>
+    </section>
+
+    <section id="rank" hidden>
+      <div class="section-title">
+        <div>
+          <h2>Classificação</h2>
+          <p>Atualize o ranking durante a apuração para acompanhar a disputa.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <select id="rankMode" onchange="renderRanking()">
+            <option value="total">Geral</option>
+            <option value="votes">Votação</option>
+            <option value="bingo">Bingo</option>
+          </select>
+          <button onclick="refresh()">Atualizar</button>
+        </div>
+      </div>
+      <div id="ranking"></div>
+    </section>
+
+    <section class="submitbar">
+      <button class="gold" onclick="lock()" id="lock" disabled>Palpitar — enviar tudo definitivamente</button>
+      <p id="submitInfo">Complete todos os votos e a cartela. Nenhum rascunho é salvo.</p>
+      <p id="message" role="status"></p>
+    </section>
+
+    <section class="footnote">
+      <h2>Fontes e regras</h2>
+      <p>GOTY: 5 pontos; direção, narrativa e independente: 3; demais: 2. Bingo: 1 por casa acertada, 5 por linha horizontal, vertical ou diagonal e 15 extras pela cartela completa. Um trailer pode validar mais de uma casa.</p>
+      <p><a href="https://thegameawards.com/nominees">Site oficial</a> · <a href="https://insider-gaming.com/the-game-awards-2026-all-winners-nominations-predictions/">Lista de indicados — Insider Gaming</a> · <a href="https://insider-gaming.com/all-confirmed-rumored-games-for-the-game-awards-2026/">Rumores — Insider Gaming</a> · <a href="https://www.gematsu.com/2026/12/multiple-disney-owned-ip-game-trailers-registered-in-eidr-ahead-of-the-game-awards-2026">Gematsu</a> · <a href="https://www.gamesradar.com/news/live/game-awards-2026-live-coverage-everything-announced/">GamesRadar</a> · <a href="https://www.tomsguide.com/news/live/game-awards-2026-live-updates">Tom’s Guide</a></p>
+      <small>O visual foi atualizado para o tema KJH. Mantive a lógica do sistema e a estrutura dos IDs para não quebrar o multiplayer nem o banco de dados.</small>
+      <small>Observação: como eu não recebi uma arte oficial do KJH, usei uma imagem original temática com o monograma KJH como fundo. Se você tiver uma arte específica do KJH, eu posso trocar depois só substituindo o arquivo de fundo.</small>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
